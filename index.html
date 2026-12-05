@@ -4,83 +4,276 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>QuotePilot AI</title>
+<title>QuotePilot AI — Smart Quotation Generator</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0b1220;color:#fff;font-family:Arial,sans-serif}
-header{padding:24px 8%;border-bottom:1px solid #26344b}
-.logo{font-size:25px;font-weight:bold;color:#70aaff}
-main{max-width:850px;margin:65px auto;padding:24px}
-h1{font-size:44px;margin-bottom:12px}
+body{margin:0;background:#0b1220;color:#f5f7fb;font-family:Arial,sans-serif}
+header{padding:20px 6%;border-bottom:1px solid #26344b;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:23px;font-weight:bold;color:#75aaff}
+.tag{color:#8da5c4;font-size:12px}
+main{max-width:1050px;margin:45px auto;padding:20px}
+.hero{text-align:center;margin-bottom:35px}
+h1{font-size:42px;margin:10px}
 p{color:#aab8ca;line-height:1.6}
-.panel{background:#141f32;padding:28px;border:1px solid #293b56;border-radius:16px;margin-top:30px}
-label{display:block;margin:18px 0 8px}
-input,textarea{width:100%;padding:14px;border:1px solid #354760;border-radius:8px;background:#0b1525;color:white;font-size:16px}
-textarea{min-height:110px}
-button{background:#367ff0;color:white;border:0;padding:15px 22px;border-radius:8px;font-size:16px;cursor:pointer;margin-top:20px}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.panel{background:#141f32;border:1px solid #293b56;border-radius:15px;padding:24px}
+h2{font-size:20px;margin-top:0}
+label{display:block;margin:16px 0 7px;font-size:13px;color:#c5d2e3}
+input,textarea,select{width:100%;padding:13px;background:#0b1525;border:1px solid #354760;border-radius:8px;color:white;font-size:15px}
+textarea{min-height:95px;resize:vertical}
+button{border:0;border-radius:8px;padding:13px 17px;background:#367ff0;color:white;font-weight:bold;cursor:pointer;margin-top:16px}
 button:hover{background:#5595ff}
-#result{display:none;white-space:pre-wrap;background:#fff;color:#17243a;padding:25px;border-radius:10px;margin-top:25px;line-height:1.7}
-@media(max-width:600px){h1{font-size:34px}}
+.secondary{background:#273c59}
+.danger{background:#963e4b}
+#result{background:#fff;color:#17243a;border-radius:10px;padding:25px;min-height:260px;white-space:pre-wrap;line-height:1.65;overflow-wrap:anywhere}
+.hidden{display:none}
+.history-item{padding:12px;margin-top:10px;background:#0b1525;border-radius:8px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.history-item button{margin:0;padding:8px}
+.small{font-size:12px;color:#9eb0c7}
+footer{text-align:center;padding:35px;color:#72849c;font-size:12px}
+@media(max-width:750px){.layout{grid-template-columns:1fr}h1{font-size:32px}}
+@media print{
+body{background:white;color:#17243a}
+header,.hero,.form-panel,.history-panel,.actions,footer{display:none!important}
+main{margin:0;padding:0;max-width:none}
+.layout{display:block}
+.result-panel{display:block!important;border:0;padding:0;background:white}
+#result{border:0;padding:15px;min-height:0}
+}
 </style>
 </head>
 <body>
-<header><div class="logo">✦ QuotePilot AI</div></header>
+<header>
+ <div class="logo">✦ QuotePilot AI</div>
+ <div class="tag">SMART BUSINESS QUOTATIONS</div>
+</header>
+
 <main>
-<h1>Professional quotes.<br>Made simple.</h1>
-<p>Create professional business quotations in seconds.</p>
-<div class="panel">
-<h2>Create your quotation</h2>
-<label>Client name</label>
-<input id="client" placeholder="John Smith">
-<label>Company name</label>
-<input id="company" placeholder="Your company">
-<label>Project description</label>
-<textarea id="project" placeholder="Describe the service or project..."></textarea>
-<label>Estimated price (€)</label>
-<input id="price" type="number" min="0" placeholder="1500">
-<button onclick="generate()">Generate quotation →</button>
-<div id="result"></div>
-<button id="copy" onclick="copyQuote()" style="display:none">Copy quotation</button>
+<section class="hero">
+ <h1>Professional quotes.<br>Made simple.</h1>
+ <p>Create, customize and save professional business quotations.</p>
+</section>
+
+<div class="layout">
+<section class="panel form-panel">
+ <h2>Create a quotation</h2>
+
+ <label>Your company</label>
+ <input id="company" placeholder="Your Company Ltd">
+
+ <label>Client name</label>
+ <input id="client" placeholder="John Smith">
+
+ <label>Client email (optional)</label>
+ <input id="email" type="email" placeholder="client@example.com">
+
+ <label>Project description</label>
+ <textarea id="project" placeholder="Describe the service, project and deliverables..."></textarea>
+
+ <label>Estimated price</label>
+ <input id="price" type="number" min="0.01" step="0.01" placeholder="1500">
+
+ <label>Currency</label>
+ <select id="currency">
+  <option value="EUR">EUR (€)</option>
+  <option value="USD">USD ($)</option>
+  <option value="GBP">GBP (£)</option>
+ </select>
+
+ <label>Tax rate (%)</label>
+ <input id="tax" type="number" min="0" max="100" value="0">
+
+ <label>Quote valid for (days)</label>
+ <input id="validity" type="number" min="1" value="14">
+
+ <button onclick="generate()" style="width:100%">✦ Generate quotation</button>
+ <p class="small">Review all amounts and terms before sending to a client.</p>
+</section>
+
+<section class="panel result-panel">
+ <h2>Your quotation</h2>
+ <div id="empty">
+  <p>Your generated quotation will appear here.</p>
+ </div>
+ <div id="result" class="hidden"></div>
+ <div class="actions">
+  <button id="copyBtn" class="secondary hidden" onclick="copyQuote()">Copy text</button>
+  <button id="pdfBtn" class="hidden" onclick="window.print()">Download PDF / Print</button>
+  <button id="saveBtn" class="secondary hidden" onclick="saveQuote()">Save quotation</button>
+ </div>
+</section>
 </div>
+
+<section class="panel history-panel" style="margin-top:22px">
+ <h2>Quotation history</h2>
+ <div id="history"><p class="small">No saved quotations yet.</p></div>
+ <button class="danger" onclick="clearHistory()">Clear history</button>
+</section>
 </main>
+
+<footer>
+ © 2026 QuotePilot AI · Smart quotation management
+</footer>
+
 <script>
-function generate(){
-const client=document.getElementById('client').value.trim();
-const company=document.getElementById('company').value.trim();
-const project=document.getElementById('project').value.trim();
-const price=Number(document.getElementById('price').value);
-if(!client||!company||!project||!Number.isFinite(price)||price<=0){
-alert('Please complete all fields and enter a valid price.');
-return;
+let currentQuote = "";
+
+function el(id){
+ return document.getElementById(id);
 }
-const quote=`QUOTATION
 
-Prepared for: ${client}
-Prepared by: ${company}
+function generate(){
+ const company=el("company").value.trim();
+ const client=el("client").value.trim();
+ const email=el("email").value.trim();
+ const project=el("project").value.trim();
+ const price=Number(el("price").value);
+ const currency=el("currency").value;
+ const tax=Number(el("tax").value);
+ const validity=Number(el("validity").value);
 
-PROJECT
+ if(!company||!client||!project||!el("price").value||
+ !Number.isFinite(price)||price<=0||
+ !Number.isFinite(tax)||tax<0||tax>100||
+ !Number.isInteger(validity)||validity<1){
+  alert("Please complete all required fields with valid values.");
+  return;
+ }
+
+ if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+  alert("Please enter a valid client email.");
+  return;
+ }
+
+ const symbol={EUR:"€",USD:"$",GBP:"£"}[currency];
+ const subtotal=price;
+ const taxAmount=subtotal*tax/100;
+ const total=subtotal+taxAmount;
+ const date=new Date();
+ const expiry=new Date(date);
+ expiry.setDate(expiry.getDate()+validity);
+
+ const money=n=>symbol+n.toLocaleString("en-US",{
+  minimumFractionDigits:2,
+  maximumFractionDigits:2
+ });
+
+ currentQuote =
+ `${company.toUpperCase()}
+PROFESSIONAL QUOTATION
+
+Date: ${date.toLocaleDateString("en-GB")}
+Valid until: ${expiry.toLocaleDateString("en-GB")}
+
+PREPARED FOR
+${client}${email?"\n"+email:""}
+
+PROJECT SCOPE
 ${project}
 
-ESTIMATED PRICE
-€${price.toFixed(2)}
+PRICE SUMMARY
+Subtotal: ${money(subtotal)}
+Tax (${tax}%): ${money(taxAmount)}
+TOTAL: ${money(total)}
 
-TERMS
-Final scope, delivery dates and payment terms
-must be agreed by both parties.
+TERMS AND CONDITIONS
+This quotation is an estimate based on the project description provided.
+Final scope, delivery dates and payment terms must be agreed in writing.
+Work should begin only after approval of the final quotation.
 
 Thank you for considering ${company}.
 
 Generated with QuotePilot AI`;
-const result=document.getElementById('result');
-result.textContent=quote;
-result.style.display='block';
-document.getElementById('copy').style.display='inline-block';
+
+ el("result").textContent=currentQuote;
+ el("result").classList.remove("hidden");
+ el("empty").classList.add("hidden");
+ ["copyBtn","pdfBtn","saveBtn"].forEach(id=>el(id).classList.remove("hidden"));
 }
+
 function copyQuote(){
-navigator.clipboard.writeText(document.getElementById('result').textContent)
-.then(()=>alert('Quotation copied!'))
-.catch(()=>alert('Please select and copy the quotation manually.'));
+ if(!currentQuote)return;
+ if(navigator.clipboard && window.isSecureContext){
+  navigator.clipboard.writeText(currentQuote)
+   .then(()=>alert("Quotation copied!"))
+   .catch(()=>alert("Copy unavailable. You can select the text manually."));
+ }else{
+  alert("Please select and copy the quotation manually.");
+ }
 }
+
+function getHistory(){
+ try{
+  return JSON.parse(localStorage.getItem("qp_history")||"[]");
+ }catch(e){return [];}
+}
+
+function saveQuote(){
+ if(!currentQuote)return;
+ const history=getHistory();
+ history.unshift({
+  id:Date.now(),
+  text:currentQuote,
+  date:new Date().toLocaleString()
+ });
+ try{
+  localStorage.setItem("qp_history",JSON.stringify(history.slice(0,30)));
+  renderHistory();
+  alert("Quotation saved in this browser!");
+ }catch(e){
+  alert("Browser storage is full or unavailable.");
+ }
+}
+
+function renderHistory(){
+ const history=getHistory();
+ const container=el("history");
+ container.replaceChildren();
+
+ if(!history.length){
+  const p=document.createElement("p");
+  p.className="small";
+  p.textContent="No saved quotations yet.";
+  container.appendChild(p);
+  return;
+ }
+
+ history.forEach(item=>{
+  const row=document.createElement("div");
+  row.className="history-item";
+
+  const info=document.createElement("div");
+  const title=document.createElement("strong");
+  title.textContent=item.text.split("\n")[0];
+  const date=document.createElement("div");
+  date.className="small";
+  date.textContent=item.date;
+  info.append(title,date);
+
+  const button=document.createElement("button");
+  button.textContent="Open";
+  button.onclick=()=>{
+   currentQuote=item.text;
+   el("result").textContent=currentQuote;
+   el("result").classList.remove("hidden");
+   el("empty").classList.add("hidden");
+   ["copyBtn","pdfBtn","saveBtn"].forEach(id=>el(id).classList.remove("hidden"));
+   window.scrollTo({top:0,behavior:"smooth"});
+  };
+
+  row.append(info,button);
+  container.appendChild(row);
+ });
+}
+
+function clearHistory(){
+ if(confirm("Delete all saved quotations from this browser?")){
+  localStorage.removeItem("qp_history");
+  renderHistory();
+ }
+}
+
+renderHistory();
 </script>
 </body>
 </html>
