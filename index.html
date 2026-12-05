@@ -123,6 +123,7 @@ function el(id){
 }
 
 function generate(){
+ async function generate(){
  const company=el("company").value.trim();
  const client=el("client").value.trim();
  const email=el("email").value.trim();
@@ -131,6 +132,69 @@ function generate(){
  const currency=el("currency").value;
  const tax=Number(el("tax").value);
  const validity=Number(el("validity").value);
+
+ if(!company||!client||!project||!el("price").value||
+    !Number.isFinite(price)||price<=0||
+    !Number.isFinite(tax)||tax<0||tax>100||
+    !Number.isInteger(validity)||validity<1){
+   alert("Please complete all required fields.");
+   return;
+ }
+
+ const button=document.querySelector(".form-panel button");
+ button.disabled=true;
+ button.textContent="✦ AI is generating...";
+
+ try{
+   const response=await fetch(
+     "https://quotepilot-ai-api.ntrojakov.workers.dev",
+     {
+       method:"POST",
+       headers:{"Content-Type":"application/json"},
+       body:JSON.stringify({
+         company,client,project,price,currency
+       })
+     }
+   );
+
+   const data=await response.json();
+
+   if(!response.ok || !data.success){
+     throw new Error(data.error || "AI generation failed");
+   }
+
+   const taxAmount=price*tax/100;
+   const total=price+taxAmount;
+   const symbol={EUR:"€",USD:"$",GBP:"£"}[currency];
+
+   currentQuote =
+`${data.quotation}
+
+CLIENT EMAIL: ${email || "Not provided"}
+
+PRICE CHECK
+Subtotal: ${symbol}${price.toFixed(2)}
+Tax (${tax}%): ${symbol}${taxAmount.toFixed(2)}
+TOTAL: ${symbol}${total.toFixed(2)}
+Quote validity: ${validity} days
+
+Generated with QuotePilot AI`;
+
+   el("result").textContent=currentQuote;
+   el("result").classList.remove("hidden");
+   el("empty").classList.add("hidden");
+
+   ["copyBtn","pdfBtn","saveBtn"].forEach(
+     id=>el(id).classList.remove("hidden")
+   );
+
+ }catch(error){
+   alert("AI error: "+error.message);
+ }finally{
+   button.disabled=false;
+   button.textContent="✦ Generate quotation";
+ }
+}
 
  if(!company||!client||!project||!el("price").value||
  !Number.isFinite(price)||price<=0||
