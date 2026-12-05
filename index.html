@@ -1,0 +1,86 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuotePilot AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1220;color:#fff;font-family:Arial,sans-serif}
+header{padding:24px 8%;border-bottom:1px solid #26344b}
+.logo{font-size:25px;font-weight:bold;color:#70aaff}
+main{max-width:850px;margin:65px auto;padding:24px}
+h1{font-size:44px;margin-bottom:12px}
+p{color:#aab8ca;line-height:1.6}
+.panel{background:#141f32;padding:28px;border:1px solid #293b56;border-radius:16px;margin-top:30px}
+label{display:block;margin:18px 0 8px}
+input,textarea{width:100%;padding:14px;border:1px solid #354760;border-radius:8px;background:#0b1525;color:white;font-size:16px}
+textarea{min-height:110px}
+button{background:#367ff0;color:white;border:0;padding:15px 22px;border-radius:8px;font-size:16px;cursor:pointer;margin-top:20px}
+button:hover{background:#5595ff}
+#result{display:none;white-space:pre-wrap;background:#fff;color:#17243a;padding:25px;border-radius:10px;margin-top:25px;line-height:1.7}
+@media(max-width:600px){h1{font-size:34px}}
+</style>
+</head>
+<body>
+<header><div class="logo">✦ QuotePilot AI</div></header>
+<main>
+<h1>Professional quotes.<br>Made simple.</h1>
+<p>Create professional business quotations in seconds.</p>
+<div class="panel">
+<h2>Create your quotation</h2>
+<label>Client name</label>
+<input id="client" placeholder="John Smith">
+<label>Company name</label>
+<input id="company" placeholder="Your company">
+<label>Project description</label>
+<textarea id="project" placeholder="Describe the service or project..."></textarea>
+<label>Estimated price (€)</label>
+<input id="price" type="number" min="0" placeholder="1500">
+<button onclick="generate()">Generate quotation →</button>
+<div id="result"></div>
+<button id="copy" onclick="copyQuote()" style="display:none">Copy quotation</button>
+</div>
+</main>
+<script>
+function generate(){
+const client=document.getElementById('client').value.trim();
+const company=document.getElementById('company').value.trim();
+const project=document.getElementById('project').value.trim();
+const price=Number(document.getElementById('price').value);
+if(!client||!company||!project||!Number.isFinite(price)||price<=0){
+alert('Please complete all fields and enter a valid price.');
+return;
+}
+const quote=`QUOTATION
+
+Prepared for: ${client}
+Prepared by: ${company}
+
+PROJECT
+${project}
+
+ESTIMATED PRICE
+€${price.toFixed(2)}
+
+TERMS
+Final scope, delivery dates and payment terms
+must be agreed by both parties.
+
+Thank you for considering ${company}.
+
+Generated with QuotePilot AI`;
+const result=document.getElementById('result');
+result.textContent=quote;
+result.style.display='block';
+document.getElementById('copy').style.display='inline-block';
+}
+function copyQuote(){
+navigator.clipboard.writeText(document.getElementById('result').textContent)
+.then(()=>alert('Quotation copied!'))
+.catch(()=>alert('Please select and copy the quotation manually.'));
+}
+</script>
+</body>
+</html>
